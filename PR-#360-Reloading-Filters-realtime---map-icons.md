@@ -65,7 +65,16 @@ The input also has a button that opens the place in google maps. It prioritized 
 ![autocompleter_dtt](https://github.com/lacasadejuana/edge-resizer/assets/238439/2bf1ccc0-07f0-4f28-bb17-a32628a3f4fc)
 
 
- 
+ ## Autocompleter for "vende con nosotros"
+
+For this I had to change Select2 controls and replace them with TomSelect. They will react to an address autocompletion synchronizing the region and municipality when needed
+
+![autocompleter_vende_con_nosotros](https://github.com/lacasadejuana/edge-resizer/assets/238439/54983634-f8bb-4b35-9bd9-49f2803e811b)
+
+The lat and lng inputs were made visible for this demo only.
+
+
+
 
 
 
