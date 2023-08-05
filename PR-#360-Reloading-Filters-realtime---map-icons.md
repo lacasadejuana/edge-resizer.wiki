@@ -1,0 +1,74 @@
+### Restores the map customizable markers
+
+The bug reported by Javiera, regarding the map becoming unresponsive, happened because of the dynamic marker rendering. This feature allowed for real time customization of color, size, icon and transparency of each layer's markers.
+
+However, because of the logic used by google maps's datalayer renderer, the above meant recomputing an icon for each marker present in the map after every zoom, pan, mouseover, mouseout or click event, meaning hight CPU consumption and eventually losing the event listeners declared on each feature (point, linestring or polygon).
+
+The version that's currently in production resolved this problem by declaring a static marker for each layer, but I refined this solution by restoring the ability of customizing each layer's marker, with the difference that the marker is statically set after each modification to it, so there's no recomputing involved when you interact with the map. The customized marker will be persisted in the layer's settings once you save the map.
+
+![custom_marker](https://github.com/lacasadejuana/edge-resizer/assets/238439/11593000-11a5-43e8-bcc9-f00c7753665f)
+
+### Generic geojson layers
+
+Also, the map view now has support for **generic geojson layers,** of which I added the schools and metro station layers. Previously, the geojson layer was tailored to work with barrios only, so it needed to be refactored parametrizing options previously hard coded.
+
+![metro_layer](https://github.com/lacasadejuana/edge-resizer/assets/238439/c8621213-bbf8-4aca-9214-59da50f53361)
+
+The icons for generic geojson layers are not customizable for the time being. They'll need to be defined in the geojson file or fallback to a default settings object.
+
+
+____________
+
+
+### Experimental: change current filter dynamically
+
+Now that the retrieval of negocios from backend has become so fast, it's feasible to always reload the table contents after changing the current filter, instead of reloading the page.
+
+![dynamic_filters](https://github.com/lacasadejuana/edge-resizer/assets/238439/82b58330-b63b-4682-9e7d-b863f0153d2b)
+
+Modifying the current filter (either my changing condition fields/operator/value  or renaming) will:
+
+ -  save the filter modification without reloading
+ - refresh the available filters definintion
+ - recreate the select control to refresh the new name, if any
+ - trigger a refresh of the table contents with the new filter conditions
+
+https://github.com/lacasadejuana/edge-resizer/assets/238439/226ab4e7-407d-4d20-9a3f-7e2d818634c7
+
+
+The workflow behind this need a bit more optimization, given some specific filter combinations do not behave as expected when dynamically set as active. Besides, if you modify a filter and save its changes, the available filters already present in the store hold the previous version of the filter you've just modified.
+
+I'm considering leaving this functionality as opt-in using a switch in the user's profile.
+
+
+__________________
+
+### Additions to Negocio's creation screen
+
+When completing RUT and email inputs, it submits a search request to check if there's already a person with those traits. This behavior is complimentary to the name autocompleter that's already implemented.
+
+![autocompleter_negocios](https://github.com/lacasadejuana/edge-resizer/assets/238439/09a9010b-c716-4082-b185-eb57e437fb00)
+
+Adds address autocompleter to negocios's creation screen. Completing the address with also update the comuna and two hidden inputs containing the coordinates. (these inputs were made visible only for this video)
+
+
+__________
+
+
+### Autocompleter for addresses on negocios's datatable
+
+Specifically for the address field, I added a new component type. It's a static text container displaying the address **until clicked**  at which point it becomes a google autocompleter. It reacts to the "place changed" event completing the coordinates and comuna for the corresponding negocio and saving them all. This happens even if these fields aren't present in the table.
+
+ 
+The input also has a button that opens the place in google maps. It prioritized the coordinates if present, but can also work with the address only otherwise.
+
+![autocompleter_dtt](https://github.com/lacasadejuana/edge-resizer/assets/238439/2bf1ccc0-07f0-4f28-bb17-a32628a3f4fc)
+
+
+ 
+
+
+
+
+
+
