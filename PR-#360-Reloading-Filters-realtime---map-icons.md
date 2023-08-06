@@ -1,21 +1,21 @@
-### Restores the map customizable markers
+## Filters features/bugfixes
 
-The bug reported by Javiera, regarding the map becoming unresponsive, happened because of the dynamic marker rendering. This feature allowed for real time customization of color, size, icon and transparency of each layer's markers.
+### Updating the current filter dinamically
 
-However, because of the logic used by google maps's datalayer renderer, the above meant recomputing an icon for each marker present in the map after every zoom, pan, mouseover, mouseout or click event, meaning hight CPU consumption and eventually losing the event listeners declared on each feature (point, linestring or polygon).
+Considering the ajax retrieval of deals is now significantly faster than in was in releases 22.3.x and older, it seems like a waste of time having to reload the page to see changes in a given filter reflected in the data. In this PR I'm trying to apply any changes to the active filter inmediately.
 
-The version that's currently in production resolved this problem by declaring a static marker for each layer, but I refined this solution by restoring the ability of customizing each layer's marker, with the difference that the marker is statically set after each modification to it, so there's no recomputing involved when you interact with the map. The customized marker will be persisted in the layer's settings once you save the map.
+In the following animation, we see a filter called **sólo arriendo departamentos** whose conditions are changed to select only housed on sale. Its name is changed to  **sólo venta casas**. The filter is then updated and the following events take place:
 
-![custom_marker](https://github.com/lacasadejuana/edge-resizer/assets/238439/11593000-11a5-43e8-bcc9-f00c7753665f)
+ - The filter modifications are persisted without reloading.
+ - The navigator fires a request with header `cache-control = no cache` retrieving the new definition of available filters
+ - The "available filters" selector is recreated with the new definition, reflecting the new name inmediately
+ - The navigator obtains a new version of the deals, matching the new criteria defined in the filter, and repopulates the datatable with them.
 
-### Generic geojson layers
+![venta_casas](https://github.com/lacasadejuana/edge-resizer/assets/238439/808327db-b032-4349-8e11-903b00dd1b4f)
 
-Also, the map view now has support for **generic geojson layers,** of which I added the schools and metro station layers. Previously, the geojson layer was tailored to work with barrios only, so it needed to be refactored parametrizing options previously hard coded.
+The fact that the select control reflects the updated name proves the information was correctly refreshed. In previous scenarios, the selector would either show the outdated name, or wouldn't show the new filter at all.
 
-![metro_layer](https://github.com/lacasadejuana/edge-resizer/assets/238439/c8621213-bbf8-4aca-9214-59da50f53361)
-
-The icons for generic geojson layers are not customizable for the time being. They'll need to be defined in the geojson file or fallback to a default settings object.
-
+The datatable will display -briefly- the content "no results". This happens because we need to clear the table and give it time to mutate the DOM before actually appending new data. Doing otherwise will cause inconsistent behavior.
 
 ____________
 
@@ -26,14 +26,7 @@ Now that the retrieval of negocios from backend has become so fast, it's feasibl
 
 ![dynamic_filters](https://github.com/lacasadejuana/edge-resizer/assets/238439/82b58330-b63b-4682-9e7d-b863f0153d2b)
 
-Modifying the current filter (either my changing condition fields/operator/value  or renaming) will:
 
- -  save the filter modification without reloading
- - refresh the available filters definintion
- - recreate the select control to refresh the new name, if any
- - trigger a refresh of the table contents with the new filter conditions
-
-https://github.com/lacasadejuana/edge-resizer/assets/238439/226ab4e7-407d-4d20-9a3f-7e2d818634c7
 
 
 The workflow behind this need a bit more optimization, given some specific filter combinations do not behave as expected when dynamically set as active. Besides, if you modify a filter and save its changes, the available filters already present in the store hold the previous version of the filter you've just modified.
@@ -76,6 +69,27 @@ The lat and lng inputs were made visible for this demo only.
 
 
 
+_______
+
+## Map features/bugfixes
+
+### Restores the map customizable markers
+
+The bug reported by Javiera, regarding the map becoming unresponsive, happened because of the dynamic marker rendering. This feature allowed for real time customization of color, size, icon and transparency of each layer's markers.
+
+However, because of the logic used by google maps's datalayer renderer, the above meant recomputing an icon for each marker present in the map after every zoom, pan, mouseover, mouseout or click event, meaning hight CPU consumption and eventually losing the event listeners declared on each feature (point, linestring or polygon).
+
+The version that's currently in production resolved this problem by declaring a static marker for each layer, but I refined this solution by restoring the ability of customizing each layer's marker, with the difference that the marker is statically set after each modification to it, so there's no recomputing involved when you interact with the map. The customized marker will be persisted in the layer's settings once you save the map.
+
+![custom_marker](https://github.com/lacasadejuana/edge-resizer/assets/238439/11593000-11a5-43e8-bcc9-f00c7753665f)
+
+### Generic geojson layers
+
+Also, the map view now has support for **generic geojson layers,** of which I added the schools and metro station layers. Previously, the geojson layer was tailored to work with barrios only, so it needed to be refactored parametrizing options previously hard coded.
+
+![metro_layer](https://github.com/lacasadejuana/edge-resizer/assets/238439/c8621213-bbf8-4aca-9214-59da50f53361)
+
+The icons for generic geojson layers are not customizable for the time being. They'll need to be defined in the geojson file or fallback to a default settings object.
 
 
 
