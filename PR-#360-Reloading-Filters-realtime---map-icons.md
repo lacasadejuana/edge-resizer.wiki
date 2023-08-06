@@ -64,9 +64,11 @@ The input also has a button that opens the place in google maps. The link is com
 
 For this I had to change Select2 controls and replace them with TomSelect. They will react to an address autocompletion synchronizing the region and municipality when needed
 
-![autocompleter_vende_con_nosotros](https://github.com/lacasadejuana/edge-resizer/assets/238439/54983634-f8bb-4b35-9bd9-49f2803e811b)
+![geolocation_regiones](https://github.com/lacasadejuana/edge-resizer/assets/238439/2910d0fc-60f8-4076-ab01-56ed7846f671)
 
 The lat and lng inputs were made visible for this demo only.
+
+@rcardenas again, I need your help to see the coordinates information is correctly persisted, for I don't want to modify your method.
 
 
 
