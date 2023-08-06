@@ -17,19 +17,20 @@ The fact that the select control reflects the updated name proves the informatio
 
 The datatable will display -briefly- the content "no results". This happens because we need to clear the table and give it time to mutate the DOM before actually appending new data. Doing otherwise will cause inconsistent behavior.
 
+
+
 ____________
 
 
 ### Experimental: change current filter dynamically
 
-Now that the retrieval of negocios from backend has become so fast, it's feasible to always reload the table contents after changing the current filter, instead of reloading the page.
+This is the same functionality as above, applied to the use case of changing the active filter using the select control (previously this triggered a page reload)
 
-![dynamic_filters](https://github.com/lacasadejuana/edge-resizer/assets/238439/82b58330-b63b-4682-9e7d-b863f0153d2b)
+![dynamic_filters png](https://github.com/lacasadejuana/edge-resizer/assets/238439/09844188-18e3-4cd2-8dd4-a96914d596b1)
 
+This task has proven to be more challenging than the first one, given the fact that different filters will almost always use a different set of columns. Requesting the wrong columns from the backend will be reflected as incomplete columns in the datatable. Clicking the search button would fix the issue, but our mission is to take the workload off the users, not adding additional steps to their operational overhead.
 
-
-
-The workflow behind this need a bit more optimization, given some specific filter combinations do not behave as expected when dynamically set as active. Besides, if you modify a filter and save its changes, the available filters already present in the store hold the previous version of the filter you've just modified.
+The first use case (updating the filter) will always work, even if the user changes the column set. The glitches detected when changing the column set do only apply when it's done programmatically.
 
 I'm considering leaving this functionality as opt-in using a switch in the user's profile.
 
@@ -42,8 +43,9 @@ When completing RUT and email inputs, it submits a search request to check if th
 
 ![autocompleter_negocios](https://github.com/lacasadejuana/edge-resizer/assets/238439/09a9010b-c716-4082-b185-eb57e437fb00)
 
-Adds address autocompleter to negocios's creation screen. Completing the address with also update the comuna and two hidden inputs containing the coordinates. (these inputs were made visible only for this video)
+I also added an address autocompleter to negocios's creation screen. Completing the address with also update the comuna and two hidden inputs containing the coordinates. (these inputs were made visible only for this video)
 
+@rodrigo: in case this PR is merged, I'll leave it to you the part of dealing with the coordinates properly in the backend. I'd rather not tamper with a method you know better than I do.
 
 __________
 
@@ -53,7 +55,7 @@ __________
 Specifically for the address field, I added a new component type. It's a static text container displaying the address **until clicked**  at which point it becomes a google autocompleter. It reacts to the "place changed" event completing the coordinates and comuna for the corresponding negocio and saving them all. This happens even if these fields aren't present in the table.
 
  
-The input also has a button that opens the place in google maps. It prioritized the coordinates if present, but can also work with the address only otherwise.
+The input also has a button that opens the place in google maps. The link is computed using the coordinates if present (exact place), falling back to an alternate link using the address otherwise (approximate place). 
 
 ![autocompleter_dtt](https://github.com/lacasadejuana/edge-resizer/assets/238439/2bf1ccc0-07f0-4f28-bb17-a32628a3f4fc)
 
